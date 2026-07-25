@@ -78,6 +78,7 @@ export const ProjectInfoCard = ({ project, isLeader }: Props) => {
     <Button
       type="button"
       variant="tertiary"
+      size="small"
       disabled={!isEditable}
       onClick={() => setIsEditing(true)}
       className={cn(!isEditable ? undefined : 'border-border-gray-dark text-text-subtle border')}

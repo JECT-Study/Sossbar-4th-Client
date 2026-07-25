@@ -94,9 +94,9 @@ export const ProjectMemberChip = ({
         {removable ? (
           <IconButton
             type="button"
-            aria-label={`${name} 팀원 삭제`}
+            aria-label={`${name} 팀원 내보내기`}
             icon={<XIcon aria-hidden className="text-icon-gray-light" />}
-            className="text-icon-gray"
+            className="text-icon-gray size-7 shrink-0 bg-transparent"
             onClick={onRemove}
           />
         ) : null}
