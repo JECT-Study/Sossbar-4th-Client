@@ -6,6 +6,7 @@ import { ArrowLeftIcon, CopyIcon, RoundCheckIcon } from '@/shared/assets/icons';
 import { Button } from '@/shared/components/button';
 import { CopyFeedbackTooltip } from '@/shared/components/copy-feedback-tooltip';
 import { useCopyLinkFeedback } from '@/shared/hooks/use-copy-link-feedback';
+import { cn } from '@/shared/lib/cn';
 
 import type { ProjectStatus } from '../../project.types';
 
@@ -22,6 +23,10 @@ interface Props {
 
 export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, projectLink, inviterName }: Props) => {
   const isInProgress = projectStatus === 'IN_PROGRESS';
+  const isCompleted = projectStatus === 'COMPLETED';
+  // 팀 확정 후에도 초대 링크 복사·비활성 확정 버튼을 노출한다 (Figma 방장 확정 완료 시점).
+  const showLeaderActions = isLeader && (isInProgress || isCompleted);
+  const isConfirmDisabled = !isInProgress;
   const { open, message, close, copyLink } = useCopyLinkFeedback();
   const { mutate: confirmMembers, isPending: isConfirming } = useConfirmProjectMembers(projectId);
 
@@ -48,7 +53,7 @@ export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, proje
           </p>
         </div>
 
-        {isLeader && isInProgress ? (
+        {showLeaderActions ? (
           <div className="hidden items-center gap-2 lg:flex">
             <div className="relative inline-flex">
               <Button
@@ -56,6 +61,7 @@ export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, proje
                 variant="secondary"
                 size="medium"
                 leftIcon={<CopyIcon aria-hidden className="size-4" />}
+                className={cn(open && 'bg-button-secondary-fill-pressed')}
                 onClick={handleCopyInviteLink}
               >
                 초대 링크 복사
@@ -67,7 +73,7 @@ export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, proje
               variant="primary"
               size="medium"
               leftIcon={<RoundCheckIcon aria-hidden className="size-4" />}
-              disabled={isConfirming}
+              disabled={isConfirmDisabled || isConfirming}
               onClick={() => confirmMembers()}
             >
               우리 팀 확정하기
@@ -76,7 +82,7 @@ export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, proje
         ) : null}
       </div>
 
-      {isLeader && isInProgress ? (
+      {showLeaderActions ? (
         <div className="flex items-start gap-2 lg:hidden">
           <div className="relative min-w-0 flex-1">
             <Button
@@ -84,7 +90,7 @@ export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, proje
               variant="secondary"
               size="medium"
               leftIcon={<CopyIcon aria-hidden className="size-4" />}
-              className="h-11 w-full justify-center"
+              className={cn('h-11 w-full justify-center', open && 'bg-button-secondary-fill-pressed')}
               onClick={handleCopyInviteLink}
             >
               초대 링크 복사
@@ -97,7 +103,7 @@ export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, proje
             size="medium"
             leftIcon={<RoundCheckIcon aria-hidden className="size-4" />}
             className="h-11 min-w-0 flex-1 justify-center"
-            disabled={isConfirming}
+            disabled={isConfirmDisabled || isConfirming}
             onClick={() => confirmMembers()}
           >
             우리 팀 확정하기

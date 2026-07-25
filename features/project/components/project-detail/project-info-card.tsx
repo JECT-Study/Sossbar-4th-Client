@@ -11,6 +11,7 @@ import { ErrorMessage } from '@/shared/components/error-message';
 import { FileInput, useImagePreview } from '@/shared/components/file-input';
 import { SectionCard, SectionInfoRow } from '@/shared/components/section-card';
 import { TextField } from '@/shared/components/text-field';
+import { cn } from '@/shared/lib/cn';
 import { formatIsoDateToDots } from '@/shared/lib/format-date';
 
 import type { ProjectResponse } from '../../project.types';
@@ -54,10 +55,11 @@ export const ProjectInfoCard = ({ project, isLeader }: Props) => {
     onOpenChange: setIsEditing,
   });
 
-  // 팀 확정(IN_PROGRESS 종료) 이후에는 프로젝트 정보를 수정할 수 없으므로 수정 버튼을 숨긴다.
+  // 팀 확정 후에는 수정 불가. 방장에게는 disabled 수정 버튼을 노출한다 (Figma).
   const isEditable = isLeader && project.projectStatus === 'IN_PROGRESS';
+  const showEditAction = isLeader && (project.projectStatus === 'IN_PROGRESS' || project.projectStatus === 'COMPLETED');
 
-  const action = !isEditable ? null : isEditing ? (
+  const action = !showEditAction ? null : isEditing ? (
     <div className="flex gap-2">
       <Button type="button" variant="tertiary" onClick={() => handleOpenChange(false)} disabled={isSubmitting}>
         취소
@@ -76,8 +78,9 @@ export const ProjectInfoCard = ({ project, isLeader }: Props) => {
     <Button
       type="button"
       variant="tertiary"
+      disabled={!isEditable}
       onClick={() => setIsEditing(true)}
-      className="border-border-gray-dark text-text-subtle border"
+      className={cn(!isEditable ? undefined : 'border-border-gray-dark text-text-subtle border')}
     >
       수정
     </Button>

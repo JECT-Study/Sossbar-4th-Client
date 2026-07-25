@@ -23,10 +23,11 @@ interface Props {
 export const ProjectMembersCard = ({ projectId, members, projectStatus, isLeader, myUserId }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
 
-  // 팀 확정(IN_PROGRESS 종료) 이후에는 팀원을 수정할 수 없으므로 수정 버튼을 숨긴다.
+  // 팀 확정 후에는 수정 불가. 방장에게는 disabled 수정 버튼을 노출한다 (Figma).
   const isEditable = isLeader && projectStatus === 'IN_PROGRESS';
+  const showEditAction = isLeader && (projectStatus === 'IN_PROGRESS' || projectStatus === 'COMPLETED');
 
-  const action = !isEditable ? null : isEditing ? (
+  const action = !showEditAction ? null : isEditing ? (
     <div className="flex gap-2">
       <Button type="button" variant="tertiary" onClick={() => setIsEditing(false)} className="text-text-basic">
         취소
@@ -44,8 +45,9 @@ export const ProjectMembersCard = ({ projectId, members, projectStatus, isLeader
     <Button
       type="button"
       variant="tertiary"
+      disabled={!isEditable}
       onClick={() => setIsEditing(true)}
-      className="border-border-gray-dark text-text-subtle border"
+      className={isEditable ? 'border-border-gray-dark text-text-subtle border' : undefined}
     >
       수정
     </Button>
