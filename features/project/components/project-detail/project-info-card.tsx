@@ -4,13 +4,12 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import { Controller } from 'react-hook-form';
 
+import { TrashIcon } from '@/shared/assets/icons';
 import { Button } from '@/shared/components/button';
 import { DatePicker } from '@/shared/components/date-picker';
 import { ErrorMessage } from '@/shared/components/error-message';
 import { FileInput, useImagePreview } from '@/shared/components/file-input';
-import { Label } from '@/shared/components/label';
 import { SectionCard, SectionInfoRow } from '@/shared/components/section-card';
-import { Select } from '@/shared/components/select/select';
 import { TextField } from '@/shared/components/text-field';
 import { formatIsoDateToDots } from '@/shared/lib/format-date';
 
@@ -107,12 +106,12 @@ const ProjectInfoViewFields = ({ project }: { project: ProjectResponse }) => (
       <span className="text-text-basic text-body-base">{formatDateRange(project.startDate, project.endDate)}</span>
     </SectionInfoRow>
     <SectionInfoRow label="협업 인증 사진" align="start">
-      <div className="relative size-25 overflow-hidden rounded-2xl">
+      <div className="relative size-20 overflow-hidden rounded-2xl lg:size-25">
         <Image
           src={project.projectImage ?? DEFAULT_PROJECT_IMAGE}
           alt={`${project.projectName} 협업 인증 사진`}
           fill
-          sizes="100px"
+          sizes="(min-width: 1024px) 100px, 80px"
           className="object-cover"
         />
       </div>
@@ -209,7 +208,7 @@ const ProjectInfoEditFields = ({ project, form, onSubmit, isSubmitting }: Projec
                 />
               )}
             />
-            <span className="text-text-subtle text-body-base">-</span>
+            <span className="text-text-subtle text-body-base">~</span>
             <Controller
               control={control}
               name="endDate"
@@ -248,40 +247,33 @@ const ProjectInfoEditFields = ({ project, form, onSubmit, isSubmitting }: Projec
       </SectionInfoRow>
 
       <SectionInfoRow label="URL" align="start">
-        <div className="grid grid-cols-[1fr_120px] items-start gap-2">
-          <Controller
-            control={control}
-            name="projectUrl"
-            render={({ field }) => (
+        <Controller
+          control={control}
+          name="projectUrl"
+          render={({ field }) => (
+            <div className="flex items-start gap-2">
               <TextField
                 label="URL"
                 placeholder="https://"
                 errorMessage={errors.projectUrl?.message}
                 disabled={isSubmitting}
-                className="[&>label]:sr-only"
+                className="min-w-0 flex-1 [&>label]:sr-only"
                 {...field}
                 value={field.value ?? ''}
               />
-            )}
-          />
-          <div className="flex flex-col gap-2">
-            <Label className="sr-only">URL 유형</Label>
-            <Controller
-              control={control}
-              name="projectUrlType"
-              render={({ field }) => (
-                <Select.Root value={field.value ?? 'LINK'} onValueChange={field.onChange} disabled={isSubmitting}>
-                  <Select.Trigger aria-label="URL 유형">
-                    <Select.Value />
-                  </Select.Trigger>
-                  <Select.Content className="w-(--radix-select-trigger-width)">
-                    <Select.Item value="LINK">Link</Select.Item>
-                  </Select.Content>
-                </Select.Root>
-              )}
-            />
-          </div>
-        </div>
+              <Button
+                type="button"
+                variant="tertiary"
+                size="medium"
+                aria-label="URL 지우기"
+                disabled={isSubmitting || !field.value}
+                className="bg-button-tertiary-fill-hover h-12 shrink-0 px-2.5"
+                leftIcon={<TrashIcon className="size-5" aria-hidden />}
+                onClick={() => field.onChange('')}
+              />
+            </div>
+          )}
+        />
       </SectionInfoRow>
 
       {errors.root?.message ? <ErrorMessage className="static">{errors.root.message}</ErrorMessage> : null}
@@ -306,11 +298,11 @@ const ProjectImageEditField = ({ project, value, onChange, disabled, errorMessag
   }, [syncPreview, value]);
 
   return (
-    <div className="flex items-start gap-6">
+    <div className="flex items-start gap-3 lg:gap-6">
       <img
         src={imageSrc}
         alt={`${project.projectName} 협업 인증 사진 미리보기`}
-        className="size-25 shrink-0 rounded-2xl object-cover"
+        className="size-20 shrink-0 rounded-2xl object-cover lg:size-25"
       />
       <div className="flex min-w-0 flex-col gap-2">
         <FileInput
@@ -321,7 +313,7 @@ const ProjectImageEditField = ({ project, value, onChange, disabled, errorMessag
           disabled={disabled}
           className="max-w-full"
         />
-        <p className="text-body-sm text-text-subtler whitespace-pre-line">{IMAGE_GUIDE_TEXT}</p>
+        <p className="text-detail-xs lg:text-body-sm text-text-subtler whitespace-pre-line">{IMAGE_GUIDE_TEXT}</p>
         {errorMessage ? <ErrorMessage className="static">{errorMessage}</ErrorMessage> : null}
       </div>
     </div>

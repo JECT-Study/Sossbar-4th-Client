@@ -54,7 +54,12 @@ export const ProjectMembersCard = ({ projectId, members, projectStatus, isLeader
   return (
     <SectionCard title="팀원 정보" action={action}>
       {isEditing ? (
-        <ProjectMembersEditFields projectId={projectId} members={members} myUserId={myUserId} />
+        <ProjectMembersEditFields
+          projectId={projectId}
+          members={members}
+          myUserId={myUserId}
+          projectStatus={projectStatus}
+        />
       ) : (
         <ProjectMembersViewFields
           projectId={projectId}
@@ -74,20 +79,22 @@ interface ViewFieldsProps {
   projectStatus: ProjectStatus;
 }
 
+const getMemberReviewStatus = (member: ProjectMemberResponse, myUserId: number): ProjectMemberReviewStatus =>
+  member.userId === myUserId ? 'self' : member.reviewWritten === true ? 'completed' : 'writable';
+
 const ProjectMembersViewFields = ({ projectId, members, myUserId, projectStatus }: ViewFieldsProps) => {
   const router = useRouter();
 
   return (
     <div className="flex flex-col gap-4">
       <SectionInfoRow label="참여한 팀원" align="start">
-        <ul className="flex flex-wrap gap-2">
+        <ul className="flex w-full flex-col gap-2 lg:flex-row lg:flex-wrap">
           {members.map((member) => {
-            const reviewStatus: ProjectMemberReviewStatus =
-              member.userId === myUserId ? 'self' : member.reviewWritten === true ? 'completed' : 'writable';
+            const reviewStatus = getMemberReviewStatus(member, myUserId);
 
             if (reviewStatus === 'writable') {
               return (
-                <li key={member.userId}>
+                <li key={member.userId} className="w-full lg:w-auto">
                   <ProjectMemberChip
                     name={member.username}
                     profileImageUrl={member.profileImageUrl}
@@ -105,8 +112,9 @@ const ProjectMembersViewFields = ({ projectId, members, myUserId, projectStatus 
                 </li>
               );
             }
+
             return (
-              <li key={member.userId}>
+              <li key={member.userId} className="w-full lg:w-auto">
                 <ProjectMemberChip
                   name={member.username}
                   profileImageUrl={member.profileImageUrl}
@@ -131,42 +139,104 @@ interface EditFieldsProps {
   projectId: number;
   members: ProjectMemberResponse[];
   myUserId: number;
+  projectStatus: ProjectStatus;
 }
 
-const ProjectMembersEditFields = ({ projectId, members, myUserId }: EditFieldsProps) => {
+const ProjectMembersEditFields = ({ projectId, members, myUserId, projectStatus }: EditFieldsProps) => {
+  const router = useRouter();
   const { mutate: deleteMember, isPending } = useDeleteProjectMember(projectId);
 
+  const handleRemove = (userId: number) => {
+    if (isPending) {
+      return;
+    }
+    deleteMember(userId);
+  };
+
   return (
-    <SectionInfoRow label="참여한 팀원" align="start">
-      <ul className="flex flex-wrap gap-2">
-        {members.map((member) => {
-          // 편집 모드에서는 후기 작성/작성 완료 버튼을 노출하지 않는다. 본인은 일반 태그, 나머지 팀원은 삭제 가능한 태그로 표시한다.
-          if (member.userId === myUserId) {
+    <div className="flex flex-col gap-4">
+      <SectionInfoRow label="참여한 팀원" align="start">
+        <ul className="flex w-full flex-col gap-2 lg:flex-row lg:flex-wrap">
+          {members.map((member) => {
+            const reviewStatus = getMemberReviewStatus(member, myUserId);
+            const canRemove = member.userId !== myUserId;
+
+            if (reviewStatus === 'writable' && canRemove) {
+              return (
+                <li key={member.userId} className="w-full lg:w-auto">
+                  <ProjectMemberChip
+                    name={member.username}
+                    profileImageUrl={member.profileImageUrl}
+                    state="writable"
+                    removable
+                    onWriteReview={() =>
+                      router.push(
+                        buildReviewWriteUrl({
+                          projectId,
+                          revieweeId: member.userId,
+                          revieweeName: member.username,
+                        }),
+                      )
+                    }
+                    onRemove={() => handleRemove(member.userId)}
+                  />
+                </li>
+              );
+            }
+
+            if (reviewStatus === 'writable') {
+              return (
+                <li key={member.userId} className="w-full lg:w-auto">
+                  <ProjectMemberChip
+                    name={member.username}
+                    profileImageUrl={member.profileImageUrl}
+                    state="writable"
+                    onWriteReview={() =>
+                      router.push(
+                        buildReviewWriteUrl({
+                          projectId,
+                          revieweeId: member.userId,
+                          revieweeName: member.username,
+                        }),
+                      )
+                    }
+                  />
+                </li>
+              );
+            }
+
+            if (canRemove) {
+              return (
+                <li key={member.userId} className="w-full lg:w-auto">
+                  <ProjectMemberChip
+                    name={member.username}
+                    profileImageUrl={member.profileImageUrl}
+                    state={reviewStatus}
+                    removable
+                    onRemove={() => handleRemove(member.userId)}
+                  />
+                </li>
+              );
+            }
+
             return (
-              <li key={member.userId}>
-                <ProjectMemberChip name={member.username} profileImageUrl={member.profileImageUrl} state="self" />
+              <li key={member.userId} className="w-full lg:w-auto">
+                <ProjectMemberChip
+                  name={member.username}
+                  profileImageUrl={member.profileImageUrl}
+                  state={reviewStatus}
+                />
               </li>
             );
-          }
+          })}
+        </ul>
+      </SectionInfoRow>
 
-          return (
-            <li key={member.userId}>
-              <ProjectMemberChip
-                name={member.username}
-                profileImageUrl={member.profileImageUrl}
-                state="self"
-                removable
-                onRemove={() => {
-                  if (isPending) {
-                    return;
-                  }
-                  deleteMember(member.userId);
-                }}
-              />
-            </li>
-          );
-        })}
-      </ul>
-    </SectionInfoRow>
+      {projectStatus === 'IN_PROGRESS' ? (
+        <p className="bg-surface-gray-subtle text-text-subtle text-body-sm rounded-lg px-4 py-3">
+          * 팀원이 모두 참여했다면 확정을 눌러주세요
+        </p>
+      ) : null}
+    </div>
   );
 };
