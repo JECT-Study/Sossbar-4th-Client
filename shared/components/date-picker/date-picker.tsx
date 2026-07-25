@@ -1,11 +1,11 @@
 'use client';
 
-import { AnimatePresence } from 'motion/react';
-import { Dialog, Popover as PopoverPrimitive } from 'radix-ui';
-import { useSyncExternalStore } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
+
+import { Popover as PopoverPrimitive } from 'radix-ui';
+import { forwardRef, useEffect, useSyncExternalStore } from 'react';
 
 import { ArrowLeftIcon, ArrowRightIcon, CalendarIcon } from '@/shared/assets/icons';
-import { DialogAnimatedOverlay } from '@/shared/components/dialog';
 import { cn } from '@/shared/lib/cn';
 
 import { useDatePicker } from './use-date-picker';
@@ -101,39 +101,41 @@ const CalendarPanel = ({ monthLabel, weeks, onPrevMonth, onNextMonth, onSelect }
   </>
 );
 
-type TriggerButtonProps = {
+type TriggerButtonProps = ComponentPropsWithoutRef<'button'> & {
   displayDate: string | null;
   placeholder: string;
-  disabled?: boolean;
   error: boolean;
-  className?: string;
-  onBlur?: () => void;
 };
 
-const TriggerButton = ({ displayDate, placeholder, disabled, error, className, onBlur }: TriggerButtonProps) => (
-  <button
-    type="button"
-    disabled={disabled}
-    onBlur={onBlur}
-    aria-invalid={error || undefined}
-    className={cn(
-      'bg-surface-white border-input-border data-[state=open]:border-border-primary data-[state=open]:ring-border-primary flex w-full items-center justify-between gap-2 rounded-md border px-4 py-3 outline-none disabled:cursor-not-allowed data-[state=open]:ring-2 data-[state=open]:ring-inset',
-      error &&
-        'border-border-error ring-border-error data-[state=open]:border-border-error data-[state=open]:ring-border-error ring-2 ring-inset',
-      className,
-    )}
-  >
-    <span
+const TriggerButton = forwardRef<HTMLButtonElement, TriggerButtonProps>(
+  ({ displayDate, placeholder, disabled, error, className, ...restProps }, ref) => (
+    <button
+      ref={ref}
+      type="button"
+      disabled={disabled}
+      aria-invalid={error || undefined}
       className={cn(
-        'text-body-sm min-w-0 flex-1 text-left',
-        displayDate !== null ? 'text-text-basic' : 'text-text-disabled',
+        'bg-surface-white border-input-border data-[state=open]:border-border-primary data-[state=open]:ring-border-primary flex w-full items-center justify-between gap-2 rounded-md border px-4 py-3 outline-none disabled:cursor-not-allowed data-[state=open]:ring-2 data-[state=open]:ring-inset',
+        error &&
+          'border-border-error ring-border-error data-[state=open]:border-border-error data-[state=open]:ring-border-error ring-2 ring-inset',
+        className,
       )}
+      {...restProps}
     >
-      {displayDate ?? placeholder}
-    </span>
-    <CalendarIcon aria-hidden className="text-text-basic size-5 shrink-0" />
-  </button>
+      <span
+        className={cn(
+          'text-body-sm min-w-0 flex-1 text-left',
+          displayDate !== null ? 'text-text-basic' : 'text-text-disabled',
+        )}
+      >
+        {displayDate ?? placeholder}
+      </span>
+      <CalendarIcon aria-hidden className="text-text-basic size-5 shrink-0" />
+    </button>
+  ),
 );
+
+TriggerButton.displayName = 'DatePickerTriggerButton';
 
 export const DatePicker = ({
   value,
@@ -155,62 +157,80 @@ export const DatePicker = ({
     onOpenChange?.(next);
   };
 
-  const calendarProps: CalendarPanelProps = {
-    monthLabel,
-    weeks,
-    onPrevMonth: goToPrevMonth,
-    onNextMonth: goToNextMonth,
-    onSelect: handleSelect,
-  };
-
-  const triggerProps: TriggerButtonProps = {
-    displayDate,
-    placeholder,
-    disabled,
-    error,
-    className,
-    onBlur,
-  };
-
-  if (isLg) {
-    return (
-      <PopoverPrimitive.Root open={open} onOpenChange={handleRootOpenChange}>
-        <PopoverPrimitive.Trigger asChild>
-          <TriggerButton {...triggerProps} />
-        </PopoverPrimitive.Trigger>
-        <PopoverPrimitive.Portal>
-          <PopoverPrimitive.Content
-            side="bottom"
-            align="start"
-            sideOffset={4}
-            avoidCollisions={false}
-            className="bg-surface-white z-[60] flex w-90 max-w-[calc(100vw-32px)] flex-col rounded-2xl shadow-[0px_4px_16px_rgba(96,96,96,0.3)]"
-          >
-            <CalendarPanel {...calendarProps} />
-          </PopoverPrimitive.Content>
-        </PopoverPrimitive.Portal>
-      </PopoverPrimitive.Root>
-    );
-  }
+  // 모바일 바텀시트 열린 동안 배경 스크롤 잠금 (생성 모달 중첩 Dialog 대신 Popover 사용)
+  useEffect(() => {
+    if (!open || isLg) {
+      return;
+    }
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [open, isLg]);
 
   return (
-    <Dialog.Root open={open} onOpenChange={handleRootOpenChange}>
-      <Dialog.Trigger asChild>
-        <TriggerButton {...triggerProps} />
-      </Dialog.Trigger>
-      <AnimatePresence>
-        {open ? (
-          <Dialog.Portal forceMount>
-            <DialogAnimatedOverlay />
-            <Dialog.Content
-              aria-label="날짜 선택"
-              className="bg-surface-white fixed inset-x-0 bottom-0 z-50 flex w-full flex-col rounded-t-2xl shadow-[0px_4px_16px_rgba(96,96,96,0.3)] outline-none"
-            >
-              <CalendarPanel {...calendarProps} />
-            </Dialog.Content>
-          </Dialog.Portal>
+    <PopoverPrimitive.Root open={open} onOpenChange={handleRootOpenChange}>
+      <PopoverPrimitive.Trigger asChild>
+        <TriggerButton
+          displayDate={displayDate}
+          placeholder={placeholder}
+          disabled={disabled}
+          error={error}
+          className={className}
+          onBlur={onBlur}
+        />
+      </PopoverPrimitive.Trigger>
+      <PopoverPrimitive.Portal>
+        {!isLg && open ? (
+          <div
+            aria-hidden
+            className="bg-black-75 fixed inset-0 z-[70]"
+            onPointerDown={(event) => {
+              event.preventDefault();
+              handleRootOpenChange(false);
+            }}
+          />
         ) : null}
-      </AnimatePresence>
-    </Dialog.Root>
+        <PopoverPrimitive.Content
+          side="bottom"
+          align="start"
+          sideOffset={isLg ? 4 : 0}
+          avoidCollisions={isLg}
+          onOpenAutoFocus={(event) => {
+            if (!isLg) {
+              event.preventDefault();
+            }
+          }}
+          className={cn(
+            'bg-surface-white z-[70] flex flex-col outline-none',
+            isLg
+              ? 'w-90 max-w-[calc(100vw-32px)] rounded-2xl shadow-[0px_4px_16px_rgba(96,96,96,0.3)]'
+              : // 생성 모달·상세 수정 모두에서 동작하는 모바일 바텀시트
+                'fixed inset-x-0 bottom-0 w-screen max-w-none translate-x-0 rounded-t-2xl shadow-[0px_4px_16px_rgba(96,96,96,0.3)] data-[state=open]:animate-none',
+          )}
+          style={
+            isLg
+              ? undefined
+              : {
+                  // Floating UI transform을 무시하고 화면 하단에 고정
+                  top: 'auto',
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  transform: 'none',
+                }
+          }
+        >
+          <CalendarPanel
+            monthLabel={monthLabel}
+            weeks={weeks}
+            onPrevMonth={goToPrevMonth}
+            onNextMonth={goToNextMonth}
+            onSelect={handleSelect}
+          />
+        </PopoverPrimitive.Content>
+      </PopoverPrimitive.Portal>
+    </PopoverPrimitive.Root>
   );
 };
