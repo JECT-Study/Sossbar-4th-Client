@@ -156,7 +156,13 @@ const ProjectCardHeader = ({ isLeader, projectName, projectStatus, startDate, on
         </time>
         {isLeader ? (
           // 카드 전체가 상세 페이지 Link이므로 드롭다운 클릭이 네비게이션으로 전파되지 않도록 막는다
-          <div onClick={(e) => e.stopPropagation()}>
+          <div
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onPointerDown={(e) => e.stopPropagation()}
+          >
             <Dropdown.Root>
               <Dropdown.Trigger asChild>
                 <IconButton

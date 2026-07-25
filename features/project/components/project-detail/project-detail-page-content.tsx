@@ -46,7 +46,7 @@ export const ProjectDetailPageContent = ({ projectId }: Props) => {
   );
 
   return (
-    <PageContainer className="mb-20 flex flex-col gap-8">
+    <PageContainer className="mb-20 flex flex-col gap-6 lg:gap-8">
       <ProjectDetailHeading
         projectId={projectId}
         projectStatus={project.projectStatus}
