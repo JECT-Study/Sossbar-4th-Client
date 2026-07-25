@@ -35,7 +35,13 @@ export const ProjectDetailHeading = ({ projectId, projectStatus, isLeader, proje
   };
 
   return (
-    <header className="border-border-gray-light flex flex-col gap-5 border-b-[3px] pt-8 pb-5 lg:gap-0 lg:pt-15.5 lg:pb-8">
+    <header
+      className={cn(
+        'lg:border-border-gray-light flex flex-col pt-8 pb-5 lg:gap-0 lg:border-b-[3px] lg:pt-15.5 lg:pb-8',
+        // 방장: 액션 버튼 행 아래 구분선. 팀원: 모바일은 제목만(Figma), 데스크톱은 구분선 유지.
+        showLeaderActions && 'border-border-gray-light gap-5 border-b-[3px]',
+      )}
+    >
       <div className="flex items-end justify-between">
         <div className="flex min-w-0 flex-col gap-2">
           <div className="flex items-center gap-1 lg:block">

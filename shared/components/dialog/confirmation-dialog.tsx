@@ -44,7 +44,8 @@ export const ConfirmationDialog = ({
       <DialogAnimatedPortal
         open={open}
         className={cn(
-          'border-border-gray bg-surface-white fixed top-1/2 left-1/2 z-50 flex w-full max-w-[min(28rem,calc(100vw-40px))] flex-col',
+          // 모바일 Figma: 350px / 좌우 20px 여백. 데스크톱은 기존 상한(28rem) 유지.
+          'border-border-gray bg-surface-white fixed top-1/2 left-1/2 z-50 flex w-[min(350px,calc(100vw-40px))] flex-col lg:w-full lg:max-w-[min(28rem,calc(100vw-40px))]',
           'gap-4 overflow-hidden rounded-xl border p-6 outline-none',
         )}
       >

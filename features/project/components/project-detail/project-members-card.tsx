@@ -129,8 +129,8 @@ const ProjectMembersViewFields = ({ projectId, members, myUserId, projectStatus 
       </SectionInfoRow>
 
       {projectStatus === 'IN_PROGRESS' ? (
-        <p className="bg-surface-gray-subtle text-text-subtle text-body-sm rounded-lg px-4 py-3">
-          * 팀원이 모두 참여했다면 확정을 눌러주세요
+        <p className="bg-surface-gray-subtle text-text-subtle text-detail-sm rounded-lg px-4 py-3 text-center">
+          팀원이 모두 참여했다면 확정을 눌러주세요
         </p>
       ) : null}
     </div>
@@ -235,8 +235,8 @@ const ProjectMembersEditFields = ({ projectId, members, myUserId, projectStatus 
       </SectionInfoRow>
 
       {projectStatus === 'IN_PROGRESS' ? (
-        <p className="bg-surface-gray-subtle text-text-subtle text-body-sm rounded-lg px-4 py-3">
-          * 팀원이 모두 참여했다면 확정을 눌러주세요
+        <p className="bg-surface-gray-subtle text-text-subtle text-detail-sm rounded-lg px-4 py-3 text-center">
+          팀원이 모두 참여했다면 확정을 눌러주세요
         </p>
       ) : null}
     </div>
