@@ -181,6 +181,8 @@ export const DatePicker = ({
           onBlur={onBlur}
         />
       </PopoverPrimitive.Trigger>
+      {/* Radix Portal은 asChild로 자식을 단일 엘리먼트에 병합하므로, 오버레이와 Content를 같은 Portal에 형제로 두면
+          모바일에서 팝오버가 열릴 때 React.Children.only 에러가 발생한다. Portal을 분리해 각각 단일 자식만 갖게 한다. */}
       <PopoverPrimitive.Portal>
         {!isLg && open ? (
           <div
@@ -192,6 +194,8 @@ export const DatePicker = ({
             }}
           />
         ) : null}
+      </PopoverPrimitive.Portal>
+      <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
           side="bottom"
           align="start"
