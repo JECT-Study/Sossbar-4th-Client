@@ -42,10 +42,12 @@ export const HomeCtaSection = () => {
                 className="h-8 w-11 lg:h-12 lg:w-16"
               />
               <h2 className="text-text-basic-inverse text-heading-lg lg:text-heading-2xl font-bold">
-                협업 스킬, 보이지 않는 데이터를 시각화 후 증명하세요
+                협업 스킬, 보이지 않는 데이터를
+                <br className="lg:hidden" /> 시각화 후 증명하세요
               </h2>
               <p className="text-body-base lg:text-body-xl text-text-basic-inverse w-full max-w-107 font-normal">
-                프로필을 만들고 동료에게 첫 번째 후기를 요청해보세요
+                프로젝트를 만들고 동료에게
+                <br className="lg:hidden" /> 첫 번째 후기를 요청해보세요
               </p>
             </div>
 
@@ -55,7 +57,7 @@ export const HomeCtaSection = () => {
               size="large"
               className="mx-auto mt-8 w-full max-w-[350px] lg:mt-10 lg:w-auto lg:max-w-none"
             >
-              <ProtectedLink href="/mypage">프로젝트 생성하러 가기</ProtectedLink>
+              <ProtectedLink href="/projects">프로젝트 생성하기</ProtectedLink>
             </Button>
           </HomeReveal>
         </div>

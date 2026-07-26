@@ -9,7 +9,7 @@ type HomeProfileButtonProps = {
 };
 
 export const HomeProfileButton = ({ className }: HomeProfileButtonProps) => (
-  <Button asChild variant="tertiary" size="large" className={className}>
+  <Button asChild variant="secondary" size="large" className={className}>
     <ProtectedLink href={ROUTES.MY_SOSS}>내 프로필 보기</ProtectedLink>
   </Button>
 );

@@ -81,13 +81,13 @@ export const HomeHeroSection = () => {
       <div className="flex w-full flex-1 flex-col items-center gap-6 text-center lg:items-start lg:gap-10 lg:pr-6 lg:text-left">
         <HomeReveal className="flex w-full max-w-[544px] flex-col gap-4">
           <h1 className="text-display-sm lg:text-display-base text-text-basic leading-normal font-bold">
-            당신의 소프트스킬,
+            본인의 소프트스킬,
             <br />
             <span className="text-primary-500">&apos;데이터&apos;</span>로 본 적 있나요?
           </h1>
 
           <p className="text-body-base text-text-subtle leading-normal font-normal">
-            텍스트로 나열된 스펙으로만 당신이 얼마나 훌륭한 동료인지 보여줄 수 없습니다.{' '}
+            텍스트로 나열된 스펙으로만 본인이 얼마나 훌륭한 동료인지 보여줄 수 없습니다.{' '}
             <br className="hidden lg:inline" />
             소프트스킬을 증명하고 원하는 팀에 합류하세요.
           </p>
@@ -100,7 +100,7 @@ export const HomeHeroSection = () => {
             </Button>
             <Suspense
               fallback={
-                <Button variant="tertiary" size="large" disabled className="w-full sm:w-auto">
+                <Button variant="secondary" size="large" disabled className="w-full sm:w-auto">
                   내 프로필 보기
                 </Button>
               }
