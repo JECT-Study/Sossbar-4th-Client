@@ -87,7 +87,7 @@ export const HomeHeroSection = () => {
           </h1>
 
           <p className="text-body-base text-text-subtle leading-normal font-normal">
-            텍스트로 나열된 스펙으로만 당신이 얼마나 훌륭한 동료인지 보여줄 수 없습니다.
+            텍스트로 나열된 스펙으로만 당신이 얼마나 훌륭한 동료인지 보여줄 수 없습니다.{' '}
             <br className="hidden lg:inline" />
             소프트스킬을 증명하고 원하는 팀에 합류하세요.
           </p>
