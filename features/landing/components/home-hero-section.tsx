@@ -100,7 +100,12 @@ export const HomeHeroSection = () => {
             </Button>
             <Suspense
               fallback={
-                <Button variant="secondary" size="large" disabled className="w-full sm:w-auto">
+                <Button
+                  variant="tertiary"
+                  size="large"
+                  disabled
+                  className="border-border-gray-light w-full border bg-transparent sm:w-auto"
+                >
                   내 프로필 보기
                 </Button>
               }
