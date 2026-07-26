@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib/cn';
 
 interface HomeSectionHeaderProps {
   badge: string;
-  heading: string;
+  heading: ReactNode;
   description?: ReactNode;
   className?: string;
 }

@@ -8,12 +8,12 @@ import { HomeSectionHeader } from './home-section-header';
 const FEATURES = [
   {
     title: '프로필 생성 및 관리',
-    description: '닉네임, 한 줄 소개 등 기본 프로필을 등록하고 받은 협업 후기와 태그를 한 눈에',
+    description: '프로필을 등록하고 받은 협업 후기와 소프트스킬 태그 및 데이터를 한 눈에 볼 수 있습니다.',
     imageSrc: '/home-features-search.svg',
   },
   {
-    title: '팩트 기반 피드백',
-    description: '좋았던 점 아쉬웠던 점을 균형있게 전달하는 후기 시스템입니다.',
+    title: '사실 기반 후기 작성',
+    description: '실제로 협업했던 동료들의 후기를 받아 신뢰성이 높습니다.',
     imageSrc: '/home-features-target.svg',
   },
   {
@@ -23,7 +23,7 @@ const FEATURES = [
   },
   {
     title: '프로필 외부 공유',
-    description: '프로필 공유 URL을 생성하여 이력서 및 포트폴리오 그리고 노션 등에 첨부가 가능합니다.',
+    description: '자체 URL을 생성하여 프로필을 쉽게 공유가 가능하고 커리어에 활용 할 수 있습니다.',
     imageSrc: '/home-features-share.svg',
   },
 ] as const;
@@ -42,8 +42,13 @@ export const HomeFeaturesSection = () => {
         <HomeReveal className="w-full">
           <HomeSectionHeader
             badge="주요 기능"
-            heading="보이지 않던 협업 역량을 투명한 데이터로!"
-            description="기술, 스펙, 스킬은 포트폴리오나 깃허브로 증명할 수 있지만 소통 방식과 책임감과 같은 소프트스킬은 어떻게 보여주시나요?"
+            heading={
+              <>
+                보이지 않던 협업 역량을
+                <br className="lg:hidden" /> 데이터로!
+              </>
+            }
+            description="스펙, 스킬은 포트폴리오나 깃허브로 증명할 수 있지만 소통 방식과 책임감과 같은 소프트스킬은 증명이 어려워 데이터로 시각화하고자 했어요."
           />
         </HomeReveal>
 

@@ -111,7 +111,7 @@ export const HomeCareerSection = () => {
           <HomeSectionHeader
             badge="커리어의 완성"
             heading="하드 스킬과 소프트 스킬을 한번에!"
-            description="커리어를 위해 필요한 3가지 요소를 소스바에서 한 눈에 볼 수 있습니다."
+            description="커리어를 위해 필요한 3가지 요소를 소스바에서 한 눈에 파악할 수 있어요"
           />
         </HomeReveal>
 
